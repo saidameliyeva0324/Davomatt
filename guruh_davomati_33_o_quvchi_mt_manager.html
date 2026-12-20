@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Guruh Davomati — 33 O'quvchi</title>
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM & SEASONAL TOKENS (100% Offline, Zero Dependencies)
+       ===================================================================== */
+    :root {
+      --bg-0: #070b14;
+      --bg-1: #0d1526;
+      --card: rgba(17, 26, 46, 0.78);
+      --card-solid: #111b30;
+      --line: rgba(148, 163, 184, 0.16);
+      --line-strong: rgba(148, 163, 184, 0.30);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --glow: rgba(56, 189, 248, 0.25);
+
+      --ok-bg: rgba(16, 185, 129, 0.18);
+      --ok-bd: rgba(52, 211, 153, 0.55);
+      --ok-tx: #6ee7b7;
+
+      --no-bg: rgba(244, 63, 94, 0.18);
+      --no-bd: rgba(251, 113, 133, 0.55);
+      --no-tx: #fda4af;
+
+      --ex-bg: rgba(245, 158, 11, 0.18);
+      --ex-bd: rgba(251, 191, 36, 0.55);
+      --ex-tx: #fcd34d;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Seasonal accents */
+    body[data-season="Qish"] {
+      --accent: #38bdf8;
+      --accent-2: #a5f3fc;
+      --glow: rgba(56, 189, 248, 0.28);
+      --grad-top: radial-gradient(900px 420px at 15% -5%, rgba(56, 189, 248, 0.22), transparent 60%),
+                  radial-gradient(700px 380px at 90% 5%, rgba(129, 140, 248, 0.16), transparent 60%);
+    }
+    body[data-season="Bahor"] {
+      --accent: #34d399;
+      --accent-2: #f472b6;
+      --glow: rgba(52, 211, 153, 0.25);
+      --grad-top: radial-gradient(900px 420px at 15% -5%, rgba(52, 211, 153, 0.22), transparent 60%),
+                  radial-gradient(700px 380px at 90% 5%, rgba(244, 114, 182, 0.16), transparent 60%);
+    }
+    body[data-season="Yoz"] {
+      --accent: #fbbf24;
+      --accent-2: #fb923c;
+      --glow: rgba(251, 191, 36, 0.25);
+      --grad-top: radial-gradient(900px 420px at 15% -5%, rgba(251, 191, 36, 0.22), transparent 60%),
+                  radial-gradient(700px 380px at 90% 5%, rgba(251, 146, 60, 0.16), transparent 60%);
+    }
+    body[data-season="Kuz"] {
+      --accent: #f97316;
+      --accent-2: #ef4444;
+      --glow: rgba(249, 115, 22, 0.25);
+      --grad-top: radial-gradient(900px 420px at 15% -5%, rgba(249, 115, 22, 0.22), transparent 60%),
+                  radial-gradient(700px 380px at 90% 5%, rgba(239, 68, 68, 0.15), transparent 60%);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image: var(--grad-top), linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+      background-attachment: fixed;
+    }
+
+    /* Animated seasonal canvas behind UI */
+    #seasonCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.85;
+    }
+    body.fx-off #seasonCanvas { display: none; }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 12px 92px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--card);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #06101d;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 8px 22px var(--glow);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #34d399;
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    button {
+      font-family: inherit;
+      color: var(--text);
+      border: 1px solid var(--line);
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:hover { border-color: var(--line-strong); }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101d;
+      border: none;
+      box-shadow: 0 6px 18px var(--glow);
+    }
+    button.admin-btn {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+    button.admin-btn.unlocked {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+    button.danger {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+    }
+
+    /* Calendar Card */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .season-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .season-chip {
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .season-chip.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.14));
+      box-shadow: inset 0 0 0 1px var(--accent);
+      color: #fff;
+    }
+
+    .selectors {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select, input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: rgba(9, 14, 26, 0.85);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+    select:focus, input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
+    /* Quick stats strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      backdrop-filter: blur(14px);
+    }
+    .stat .k { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat .v { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .stat.ok .v { color: var(--ok-tx); }
+    .stat.no .v { color: var(--no-tx); }
+    .stat.ex .v { color: var(--ex-tx); }
+    .stat.pct .v { color: var(--accent); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      flex: 1 1 200px;
+      min-width: 180px;
+    }
+
+    .bulk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Student Table / Cards */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 11px 12px;
+      background: rgba(9, 14, 26, 0.72);
+      border-bottom: 1px solid var(--line);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--line);
+      transition: background 0.14s ease;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+
+    td {
+      padding: 9px 10px;
+      vertical-align: middle;
+    }
+
+    .num {
+      width: 44px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .student-name {
+      font-weight: 650;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    .student-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-group {
+      display: inline-flex;
+      gap: 5px;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .st-btn {
+      width: 38px;
+      height: 36px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .st-btn.active-plus {
+      background: var(--ok-bg);
+      border-color: var(--ok-bd);
+      color: var(--ok-tx);
+      box-shadow: 0 0 0 1px var(--ok-bd);
+    }
+    .st-btn.active-minus {
+      background: var(--no-bg);
+      border-color: var(--no-bd);
+      color: var(--no-tx);
+      box-shadow: 0 0 0 1px var(--no-bd);
+    }
+    .st-btn.active-s {
+      background: var(--ex-bg);
+      border-color: var(--ex-bd);
+      color: var(--ex-tx);
+      box-shadow: 0 0 0 1px var(--ex-bd);
+    }
+
+    .locked-cell {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Admin Panel */
+    .admin-panel {
+      display: none;
+      margin-top: 14px;
+    }
+    .admin-panel.open { display: block; }
+
+    .admin-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101d;
+      border: none;
+    }
+
+    .pct-bar {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      min-width: 72px;
+    }
+    .pct-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #34d399, #38bdf8);
+    }
+
+    .name-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 8px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .name-edit-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(9, 14, 26, 0.7);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+    }
+    .name-edit-item span {
+      font-size: 12px;
+      color: var(--muted);
+      width: 24px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .name-edit-item input {
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.76);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card-solid);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .modal h3 { margin: 0 0 6px; font-size: 18px; }
+    .modal p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    .pin-input {
+      text-align: center;
+      letter-spacing: 0.45em;
+      font-size: 22px !important;
+      font-weight: 800 !important;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(24px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 650;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .selectors { grid-template-columns: 1fr 1fr; }
+      .selectors .field:last-child { grid-column: 1 / -1; }
+      .brand h1 { font-size: 15px; }
+      .st-btn { width: 35px; height: 35px; font-size: 13px; }
+      .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body data-season="Qish">
+  <canvas id="seasonCanvas"></canvas>
+
+  <div class="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" id="seasonBadge">33</div>
+        <div>
+          <h1>Guruh Davomati</h1>
+          <p>
+            <span class="pill-dot"></span>
+            <span id="groupLabel">103-guruh · Offline (localStorage)</span>
+          </p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="fxToggle" title="Fasl animatsiyasi">❄️</button>
+        <button id="adminToggle" class="admin-btn">🔒 Admin</button>
+      </div>
+    </header>
+
+    <!-- Calendar Selector -->
+    <section class="panel" aria-label="Kalendar tanlash">
+      <div class="season-row" id="seasonRow">
+        <div class="season-chip" data-season="Qish">🌨️☃️❄️ Qish</div>
+        <div class="season-chip" data-season="Bahor">🌸🌹 ☘️🌿Bahor</div>
+        <div class="season-chip" data-season="Yoz">☀️🔥🍦 Yoz</div>
+        <div class="season-chip" data-season="Kuz">🌧️🍂🍁 Kuz</div>
+      </div>
+
+      <div class="selectors">
+        <div class="field">
+          <label for="monthSelect">Oy</label>
+          <select id="monthSelect"></select>
+        </div>
+        <div class="field">
+          <label for="daySelect">Kun</label>
+          <select id="daySelect"></select>
+        </div>
+        <div class="field">
+          <label for="yearSelect">Yil</label>
+          <select id="yearSelect"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Stats -->
+    <section class="stats-grid" aria-label="Kunlik statistika">
+      <div class="stat ok">
+        <div class="k">Keldi (+)</div>
+        <div class="v" id="statPlus">0</div>
+      </div>
+      <div class="stat no">
+        <div class="k">Kelmadi (-)</div>
+        <div class="v" id="statMinus">0</div>
+      </div>
+      <div class="stat ex">
+        <div class="k">Sababli (S)</div>
+        <div class="v" id="statS">0</div>
+      </div>
+      <div class="stat pct">
+        <div class="k">Kunlik %</div>
+        <div class="v" id="statDailyPct">0%</div>
+      </div>
+    </section>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="O'quvchi ismi yoki raqami bo'yicha qidiruv..." />
+      </div>
+      <div class="bulk-actions">
+        <button id="markAllPlus" class="primary">Hammasi +</button>
+        <button id="clearDayBtn">Kunni tozalash</button>
+      </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <section class="table-wrap" aria-label="Davomat jadvali">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>O'quvchi F.I.SH.</th>
+            <th class="hide-sm">Oylik %</th>
+            <th style="text-align:right;">Belgi (+ / - / S)</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Admin Panel (Protected by PIN 0324) -->
+    <section class="panel admin-panel" id="adminPanel" aria-label="Admin panel">
+      <div class="admin-header">
+        <div>
+          <h2 style="margin:0;font-size:17px;">🛡️ Admin Panel — 1 Oylik Natija (%)</h2>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="adminMonthTitle"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="exportCsvBtn" class="primary">📥 CSV (Excel)</button>
+          <button id="lockAdminBtn">Chiqish</button>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="results">📊 Oylik Natija (%)</button>
+        <button class="tab-btn" data-tab="daily">📅 Kunlik Statistika (%)</button>
+        <button class="tab-btn" data-tab="names">✏️ Ismlarni tahrirlash</button>
+        <button class="tab-btn" data-tab="danger">⚠️ Tarixni tozalash</button>
+      </div>
+
+      <div id="tabResults">
+        <div class="panel" style="margin-bottom:10px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <span style="font-size:13px;color:var(--muted);">Guruh oylik o'rtacha davomati:</span>
+          <strong id="groupMonthlyAvg" style="font-size:18px;color:var(--accent);">0%</strong>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>O'quvchi</th>
+                <th>+</th>
+                <th>-</th>
+                <th>S</th>
+                <th>%</th>
+              </tr>
+            </thead>
+            <tbody id="adminResultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabDaily" style="display:none;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sana</th>
+                <th>+</th>
+                <th>-</th>
+                <th>S</th>
+                <th>Kunlik % (33)</th>
+              </tr>
+            </thead>
+            <tbody id="adminDailyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabNames" style="display:none;">
+        <div class="name-edit-grid" id="nameEditGrid"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button id="saveNamesBtn" class="primary">Ismlarni saqlash</button>
+          <button id="resetNamesBtn">Standart ismlar</button>
+        </div>
+      </div>
+
+      <div id="tabDanger" style="display:none;">
+        <p style="color:var(--muted);font-size:13px;margin-top:0;">
+          Diqqat! Bu amal barcha saqlangan davomat yozuvlarini o'chiradi. Faqat admin paroli (<b>0324</b>) tasdiqlangandan keyin bajariladi.
+        </p>
+        <button id="wipeAllBtn" class="danger">🗑️ Barcha davomat tarixini o'chirish</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- PIN Modal -->
+  <div class="modal-backdrop" id="pinModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="pinTitle">Admin parolini kiriting</h3>
+      <p id="pinDesc">1 oylik foiz natijalari, eksport va tahrirlash uchun 4 xonali PIN kodni kiriting.</p>
+      <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+      <div class="modal-actions">
+        <button id="pinCancel">Bekor</button>
+        <button id="pinSubmit" class="primary">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ADMIN_PIN = "0324";
+      const STUDENT_COUNT = 33;
+      const STORAGE_KEY = "guruh_davomati_v1_records";
+      const NAMES_KEY = "guruh_davomati_v1_names";
+      const DATE_KEY = "guruh_davomati_v1_date";
+
+      const MONTHS = [
+        { idx: 1, name: "Yanvar", season: "Qish" },
+        { idx: 2, name: "Fevral", season: "Qish" },
+        { idx: 3, name: "Mart", season: "Bahor" },
+        { idx: 4, name: "Aprel", season: "Bahor" },
+        { idx: 5, name: "May", season: "Bahor" },
+        { idx: 6, name: "Iyun", season: "Yoz" },
+        { idx: 7, name: "Iyul", season: "Yoz" },
+        { idx: 8, name: "Avgust", season: "Yoz" },
+        { idx: 9, name: "Sentyabr", season: "Kuz" },
+        { idx: 10, name: "Oktyabr", season: "Kuz" },
+        { idx: 11, name: "Noyabr", season: "Kuz" },
+        { idx: 12, name: "Dekabr", season: "Qish" }
+      ];
+
+      const DEFAULT_NAMES = [
+        "Abdullayev Azizbek", "Ahmadova Madina", "Aliyev Javohir", "Anvarova Nilufar",
+        "Asadov Sardor", "Azimova Shahnoza", "Baxtiyorov Timur", "Bekmurodova Sevinch",
+        "Bo'riyev Bobur", "Davlatova Malika", "Ergashev Doston", "Fozilova Mohira",
+        "G'aniyev Jasur", "Hakimova Zulfiya", "Hamidov Shohruh", "Hasanova Rayhon",
+        "Ibrohimov Behruz", "Ismoilova Sabina", "Jalolov Oybek", "Jo'rayeva Dilnoza",
+        "Kamolov Sanjar", "Karimova Kamola", "Xo'jayev Islom", "Mahmudova Munisa",
+        "Mamatov Sherzod", "Mirzayeva Durdona", "Murodov Akmal", "Nazarova Gulnoza",
+        "Normurodov Ulug'bek", "Olimova Farzona", "Qodirov Rustam", "Rasulova Maftuna",
+        "Sodiqova Umida"
+      ];
+
+      // State
+      let records = loadJSON(STORAGE_KEY, {}); // { "YYYY-MM-DD": { "1": "+" | "-" | "S" } }
+      let names = loadJSON(NAMES_KEY, DEFAULT_NAMES.slice());
+      if (!Array.isArray(names) || names.length !== STUDENT_COUNT) {
+        names = DEFAULT_NAMES.slice();
+      }
+
+      const now = new Date();
+      let currentDate = loadJSON(DATE_KEY, {
+        year: Math.min(2028, Math.max(2024, now.getFullYear())),
+        month: now.getMonth() + 1,
+        day: now.getDate(),
+        season: MONTHS[now.getMonth()].season
+      });
+
+      let adminUnlocked = false;
+      let pendingPinAction = null;
+      let searchQuery = "";
+      let fxEnabled = true;
+
+      // DOM refs
+      const monthSelect = document.getElementById("monthSelect");
+      const daySelect = document.getElementById("daySelect");
+      const yearSelect = document.getElementById("yearSelect");
+      const seasonRow = document.getElementById("seasonRow");
+      const seasonBadge = document.getElementById("seasonBadge");
+      const attendanceBody = document.getElementById("attendanceBody");
+      const adminPanel = document.getElementById("adminPanel");
+      const adminToggle = document.getElementById("adminToggle");
+      const pinModal = document.getElementById("pinModal");
+      const pinInput = document.getElementById("pinInput");
+      const toastEl = document.getElementById("toast");
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (_) {
+          showToast("Xotira to'lgan yoki bloklangan");
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      function pad2(n) { return String(n).padStart(2, "0"); }
+
+      function dateKey(y, m, d) {
+        return `${y}-${pad2(m)}-${pad2(d)}`;
+      }
+
+      function daysInMonth(year, month) {
+        return new Date(year, month, 0).getDate();
+      }
+
+      // Init selects
+      function initSelectors() {
+        for (let y = 2024; y <= 2028; y++) {
+          const opt = document.createElement("option");
+          opt.value = y;
+          opt.textContent = y + "-yil";
+          yearSelect.appendChild(opt);
+        }
+        MONTHS.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m.idx;
+          opt.textContent = `${pad2(m.idx)} · ${m.name}`;
+          monthSelect.appendChild(opt);
+        });
+        syncSelectorsFromState();
+      }
+
+      function syncSelectorsFromState() {
+        yearSelect.value = currentDate.year;
+        monthSelect.value = currentDate.month;
+        const maxD = daysInMonth(currentDate.year, currentDate.month);
+        daySelect.innerHTML = "";
+        for (let d = 1; d <= maxD; d++) {
+          const opt = document.createElement("option");
+          opt.value = d;
+          opt.textContent = d + "-kun";
+          daySelect.appendChild(opt);
+        }
+        if (currentDate.day > maxD) currentDate.day = maxD;
+        daySelect.value = currentDate.day;
+
+        applySeason(currentDate.season);
+        saveJSON(DATE_KEY, currentDate);
+      }
+
+      function applySeason(season) {
+        currentDate.season = season;
+        document.body.setAttribute("data-season", season);
+        seasonRow.querySelectorAll(".season-chip").forEach(chip => {
+          chip.classList.toggle("active", chip.dataset.season === season);
+        });
+        const icons = { Qish: "❄️🌨️☃️", Bahor: "🌸🍀🌹", Yoz: "🍦🔥☀️", Kuz: "🍂🍁🌧️" };
+        seasonBadge.textContent = icons[season] || "33";
+        saveJSON(DATE_KEY, currentDate);
+      }
+
+      // Attendance math
+      function computeMonthlyStats(studentId) {
+        const prefix = `${currentDate.year}-${pad2(currentDate.month)}-`;
+        let plus = 0, minus = 0, s = 0;
+        for (const [k, dayRec] of Object.entries(records)) {
+          if (k.startsWith(prefix)) {
+            const val = dayRec && dayRec[String(studentId)];
+            if (val === "+") plus++;
+            else if (val === "-") minus++;
+            else if (val === "S") s++;
+          }
+        }
+        const total = plus + minus + s;
+        const pct = total > 0 ? Math.round((plus / total) * 100) : 0;
+        return { plus, minus, s, total, pct };
+      }
+
+      function setMark(studentId, value) {
+        const k = dateKey(currentDate.year, currentDate.month, currentDate.day);
+        if (!records[k]) records[k] = {};
+        if (records[k][studentId] === value) {
+          delete records[k][studentId];
+        } else {
+          records[k][studentId] = value;
+        }
+        if (Object.keys(records[k]).length === 0) delete records[k];
+        saveJSON(STORAGE_KEY, records);
+        renderAll();
+      }
+
+      // Render main attendance table
+      function renderAttendance() {
+        const k = dateKey(currentDate.year, currentDate.month, currentDate.day);
+        const dayRec = records[k] || {};
+
+        let pCnt = 0, mCnt = 0, sCnt = 0;
+        for (let i = 1; i <= STUDENT_COUNT; i++) {
+          const v = dayRec[String(i)];
+          if (v === "+") pCnt++;
+          else if (v === "-") mCnt++;
+          else if (v === "S") sCnt++;
+        }
+        document.getElementById("statPlus").textContent = pCnt;
+        document.getElementById("statMinus").textContent = mCnt;
+        document.getElementById("statS").textContent = sCnt;
+        const dailyPct = ((pCnt / STUDENT_COUNT) * 100).toFixed(1).replace(/\.0$/, "");
+        document.getElementById("statDailyPct").textContent = `${dailyPct}%`;
+
+        const q = searchQuery.trim().toLowerCase();
+        const frag = document.createDocumentFragment();
+
+        for (let i = 1; i <= STUDENT_COUNT; i++) {
+          const name = names[i - 1] || `O'quvchi ${i}`;
+          if (q && !name.toLowerCase().includes(q) && String(i) !== q) continue;
+
+          const val = dayRec[String(i)] || "";
+          const mStats = computeMonthlyStats(i);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="num">${i}</td>
+            <td>
+              <div class="student-name">${escapeHtml(name)}</div>
+              <div class="student-sub">${k}</div>
+            </td>
+            <td class="hide-sm">
+              ${adminUnlocked
+                ? `<strong>${mStats.pct}%</strong> <span style="color:var(--muted);font-size:11px;">(${mStats.plus}/${mStats.total})</span>`
+                : `<span class="locked-cell">🔒 Admin</span>`}
+            </td>
+            <td>
+              <div class="status-group">
+                <button class="st-btn ${val === "+" ? "active-plus" : ""}" data-id="${i}" data-val="+" title="Keldi">+</button>
+                <button class="st-btn ${val === "-" ? "active-minus" : ""}" data-id="${i}" data-val="-" title="Kelmadi">-</button>
+                <button class="st-btn ${val === "S" ? "active-s" : ""}" data-id="${i}" data-val="S" title="Sababli">S</button>
+              </div>
+            </td>
+          `;
+          frag.appendChild(tr);
+        }
+
+        attendanceBody.innerHTML = "";
+        attendanceBody.appendChild(frag);
+      }
+
+      function renderAdmin() {
+        adminToggle.classList.toggle("unlocked", adminUnlocked);
+        adminToggle.textContent = adminUnlocked ? "🔓 Admin" : "🔒 Admin";
+        adminPanel.classList.toggle("open", adminUnlocked);
+        if (!adminUnlocked) return;
+
+        const mObj = MONTHS.find(m => m.idx === currentDate.month);
+        document.getElementById("adminMonthTitle").textContent =
+          `${currentDate.year}-yil, ${mObj ? mObj.name : ""} (${currentDate.season})`;
+
+        const tbody = document.getElementById("adminResultsBody");
+        const frag = document.createDocumentFragment();
+        let pctSum = 0;
+        for (let i = 1; i <= STUDENT_COUNT; i++) {
+          const st = computeMonthlyStats(i);
+          pctSum += st.pct;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="num">${i}</td>
+            <td><strong>${escapeHtml(names[i - 1])}</strong></td>
+            <td style="color:var(--ok-tx);font-weight:700;">${st.plus}</td>
+            <td style="color:var(--no-tx);font-weight:700;">${st.minus}</td>
+            <td style="color:var(--ex-tx);font-weight:700;">${st.s}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-weight:800;min-width:38px;">${st.pct}%</span>
+                <div class="pct-bar"><i style="width:${st.pct}%;"></i></div>
+              </div>
+            </td>
+          `;
+          frag.appendChild(tr);
+        }
+        tbody.innerHTML = "";
+        tbody.appendChild(frag);
+        document.getElementById("groupMonthlyAvg").textContent = `${Math.round(pctSum / STUDENT_COUNT)}%`;
+
+        // Daily statistics table for selected month
+        const prefix = `${currentDate.year}-${pad2(currentDate.month)}-`;
+        const dates = Object.keys(records)
+          .filter(d => d.startsWith(prefix))
+          .sort((a, b) => b.localeCompare(a));
+        const dailyBody = document.getElementById("adminDailyBody");
+        const dFrag = document.createDocumentFragment();
+        if (dates.length === 0) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td colspan="5" style="text-align:center;color:var(--muted);padding:16px;">Bu oyda hali davomat kiritilmagan</td>`;
+          dFrag.appendChild(tr);
+        } else {
+          dates.forEach(dKey => {
+            const rec = records[dKey] || {};
+            let dp = 0, dm = 0, ds = 0;
+            for (let i = 1; i <= STUDENT_COUNT; i++) {
+              const v = rec[String(i)];
+              if (v === "+") dp++;
+              else if (v === "-") dm++;
+              else if (v === "S") ds++;
+            }
+            const dPct = ((dp / STUDENT_COUNT) * 100).toFixed(1).replace(/\.0$/, "");
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${dKey}</strong></td>
+              <td style="color:var(--ok-tx);font-weight:700;">${dp}</td>
+              <td style="color:var(--no-tx);font-weight:700;">${dm}</td>
+              <td style="color:var(--ex-tx);font-weight:700;">${ds}</td>
+              <td><strong>${dPct}%</strong></td>
+            `;
+            dFrag.appendChild(tr);
+          });
+        }
+        dailyBody.innerHTML = "";
+        dailyBody.appendChild(dFrag);
+
+        // Name editors
+        const grid = document.getElementById("nameEditGrid");
+        grid.innerHTML = "";
+        names.forEach((n, idx) => {
+          const div = document.createElement("div");
+          div.className = "name-edit-item";
+          div.innerHTML = `<span>${idx + 1}</span><input type="text" data-idx="${idx}" value="${escapeAttr(n)}" />`;
+          grid.appendChild(div);
+        });
+      }
+
+      function renderAll() {
+        renderAttendance();
+        renderAdmin();
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+      function escapeAttr(s) { return escapeHtml(s); }
+
+      // PIN Modal logic
+      function requestPin(action) {
+        pendingPinAction = action;
+        pinInput.value = "";
+        pinModal.classList.add("open");
+        setTimeout(() => pinInput.focus(), 60);
+      }
+
+      function closePinModal() {
+        pendingPinAction = null;
+        pinModal.classList.remove("open");
+      }
+
+      function submitPin() {
+        if (pinInput.value.trim() === ADMIN_PIN) {
+          const act = pendingPinAction;
+          closePinModal();
+          if (act === "unlock") {
+            adminUnlocked = true;
+            showToast("Admin panel ochildi");
+            renderAll();
+          } else if (act === "wipe") {
+            records = {};
+            saveJSON(STORAGE_KEY, records);
+            showToast("Barcha davomat tarixi o'chirildi");
+            renderAll();
+          }
+        } else {
+          showToast("Noto'g'ri PIN kod!");
+          pinInput.value = "";
+          pinInput.focus();
+        }
+      }
+
+      // Events
+      seasonRow.addEventListener("click", e => {
+        const chip = e.target.closest(".season-chip");
+        if (!chip) return;
+        applySeason(chip.dataset.season);
+        showToast(`${chip.dataset.season} fasli tanlandi`);
+      });
+
+      monthSelect.addEventListener("change", () => {
+        currentDate.month = Number(monthSelect.value);
+        const mObj = MONTHS.find(m => m.idx === currentDate.month);
+        if (mObj) currentDate.season = mObj.season;
+        syncSelectorsFromState();
+        renderAll();
+      });
+
+      daySelect.addEventListener("change", () => {
+        currentDate.day = Number(daySelect.value);
+        saveJSON(DATE_KEY, currentDate);
+        renderAll();
+      });
+
+      yearSelect.addEventListener("change", () => {
+        currentDate.year = Number(yearSelect.value);
+        syncSelectorsFromState();
+        renderAll();
+      });
+
+      attendanceBody.addEventListener("click", e => {
+        const btn = e.target.closest(".st-btn");
+        if (!btn) return;
+        setMark(btn.dataset.id, btn.dataset.val);
+      });
+
+      document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value;
+        renderAttendance();
+      });
+
+      document.getElementById("markAllPlus").addEventListener("click", () => {
+        const k = dateKey(currentDate.year, currentDate.month, currentDate.day);
+        records[k] = records[k] || {};
+        for (let i = 1; i <= STUDENT_COUNT; i++) records[k][String(i)] = "+";
+        saveJSON(STORAGE_KEY, records);
+        showToast("30 ta o'quvchi (+) belgilandi");
+        renderAll();
+      });
+
+      document.getElementById("clearDayBtn").addEventListener("click", () => {
+        const k = dateKey(currentDate.year, currentDate.month, currentDate.day);
+        delete records[k];
+        saveJSON(STORAGE_KEY, records);
+        showToast("Shu kun davomati tozalandi");
+        renderAll();
+      });
+
+      adminToggle.addEventListener("click", () => {
+        if (adminUnlocked) {
+          adminPanel.scrollIntoView({ behavior: "smooth" });
+        } else {
+          requestPin("unlock");
+        }
+      });
+
+      document.getElementById("lockAdminBtn").addEventListener("click", () => {
+        adminUnlocked = false;
+        showToast("Admin panel yopildi");
+        renderAll();
+      });
+
+      document.getElementById("pinCancel").addEventListener("click", closePinModal);
+      document.getElementById("pinSubmit").addEventListener("click", submitPin);
+      pinInput.addEventListener("keydown", e => { if (e.key === "Enter") submitPin(); });
+
+      // Admin tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const tab = btn.dataset.tab;
+          document.getElementById("tabResults").style.display = tab === "results" ? "block" : "none";
+          document.getElementById("tabDaily").style.display = tab === "daily" ? "block" : "none";
+          document.getElementById("tabNames").style.display = tab === "names" ? "block" : "none";
+          document.getElementById("tabDanger").style.display = tab === "danger" ? "block" : "none";
+        });
+      });
+
+      document.getElementById("saveNamesBtn").addEventListener("click", () => {
+        const inputs = document.querySelectorAll("#nameEditGrid input");
+        inputs.forEach(inp => {
+          const idx = Number(inp.dataset.idx);
+          const v = inp.value.trim();
+          names[idx] = v || `O'quvchi ${idx + 1}`;
+        });
+        saveJSON(NAMES_KEY, names);
+        showToast("Ismlar saqlandi");
+        renderAll();
+      });
+
+      document.getElementById("resetNamesBtn").addEventListener("click", () => {
+        names = DEFAULT_NAMES.slice();
+        saveJSON(NAMES_KEY, names);
+        showToast("Standart ismlar tiklandi");
+        renderAll();
+      });
+
+      document.getElementById("wipeAllBtn").addEventListener("click", () => {
+        requestPin("wipe");
+      });
+
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        if (!adminUnlocked) return;
+        const rows = [["#", "O'quvchi", "Keldi (+)", "Kelmadi (-)", "Sababli (S)", "Foiz (%)"]];
+        for (let i = 1; i <= STUDENT_COUNT; i++) {
+          const st = computeMonthlyStats(i);
+          rows.push([i, names[i - 1], st.plus, st.minus, st.s, st.pct]);
+        }
+        const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `davomat_${currentDate.year}_${pad2(currentDate.month)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("CSV fayl yuklandi");
+      });
+
+      // Seasonal particle canvas (lightweight, offline)
+      const canvas = document.getElementById("seasonCanvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      function initParticles() {
+        particles = Array.from({ length: 34 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1.5 + Math.random() * 3.2,
+          vy: 0.45 + Math.random() * 1.1,
+          vx: (Math.random() - 0.5) * 0.6,
+          a: Math.random() * Math.PI * 2
+        }));
+      }
+      initParticles();
+
+      document.getElementById("fxToggle").addEventListener("click", () => {
+        fxEnabled = !fxEnabled;
+        document.body.classList.toggle("fx-off", !fxEnabled);
+        document.getElementById("fxToggle").textContent = fxEnabled ? "❄️" : "🚫";
+      });
+
+      function loopFx() {
+        if (fxEnabled) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const s = currentDate.season;
+          for (const p of particles) {
+            p.a += 0.015;
+            p.y += p.vy;
+            p.x += p.vx + Math.sin(p.a) * 0.35;
+            if (p.y > canvas.height + 10) { p.y = -10; p.x = Math.random() * canvas.width; }
+            if (p.x < -10) p.x = canvas.width + 10;
+            if (p.x > canvas.width + 10) p.x = -10;
+
+            ctx.beginPath();
+            if (s === "Qish") {
+              ctx.fillStyle = "rgba(224, 242, 254, 0.55)";
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            } else if (s === "Bahor") {
+              ctx.fillStyle = "rgba(244, 114, 182, 0.45)";
+              ctx.ellipse(p.x, p.y, p.r * 1.3, p.r * 0.75, p.a, 0, Math.PI * 2);
+            } else if (s === "Yoz") {
+              ctx.fillStyle = "rgba(251, 191, 36, 0.32)";
+              ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
+            } else {
+              ctx.fillStyle = "rgba(249, 115, 22, 0.48)";
+              ctx.ellipse(p.x, p.y, p.r * 1.4, p.r * 0.7, p.a * 1.4, 0, Math.PI * 2);
+            }
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(loopFx);
+      }
+      requestAnimationFrame(loopFx);
+
+      // Boot
+      initSelectors();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
